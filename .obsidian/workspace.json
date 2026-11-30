@@ -1,0 +1,199 @@
+{
+  "main": {
+    "id": "caa645079d084c86",
+    "type": "split",
+    "children": [
+      {
+        "id": "b60edf155b4b779c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "30890bba2c83d3bb",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "New tab"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "c11edfa1fd5c4355",
+    "type": "split",
+    "children": [
+      {
+        "id": "010753c018221688",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "8b9bfe9fc1768bff",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "d700c7f26d921d58",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "4826e438a79977a9",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "1eec16de5b59b9fc",
+    "type": "split",
+    "children": [
+      {
+        "id": "1b12f63004689c84",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "39adb1d8acd6107c",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "4a09e6d15797155d",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "72b148bc9ad96b4f",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "fd3a96b6e5bb7a05",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "16dc84070d3927ce",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "30890bba2c83d3bb",
+  "lastOpenFiles": [
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/131.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/163.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/135.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/133.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/134.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/153.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/011.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/007.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/004.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/002.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/001.md",
+    "ri/เซียนแห่งกู่.md"
+  ]
+}
