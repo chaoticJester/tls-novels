@@ -6,12 +6,18 @@
   - ยังไม่มี → สร้างใหม่ / มีแล้ว → ข้าม (หรือแก้ทับถ้าใส่ -Update)
   - ใส่ -Chapters เพื่อเลือกเฉพาะบางตอน (ดูเลขตอนจากส่วนหัวในไฟล์)
   - ใส่ -WhatIf เพื่อดูว่าจะทำอะไร โดยไม่เขียนลง DB จริง
+  - บท (volume) อ่านจากส่วนหัว volume_number / volume_title:
+      * ไม่มีบรรทัด volume_number เลย (ไฟล์รุ่นเก่า) → ไม่แตะบทของตอน (ตอนใหม่ = ไม่มีบท)
+      * volume_number: (เว้นว่าง)              → เอาตอนออกจากบท
+      * volume_number: 2                       → ใส่ในบทเลข 2 ของนิยายนี้
+        ถ้ายังไม่มีบทเลขนั้น และมี volume_title → สร้างบทใหม่ให้ / ไม่มี volume_title → ผิดพลาด
+      * ชื่อบทใน DB ที่ต่างจาก volume_title จะไม่ถูกแก้ (แค่เตือน) — แก้ชื่อบทที่หน้า author
 .EXAMPLE
-  .\import-chapters.ps1 -NovelId abc-123 -InputDir .\export\abc-123 -WhatIf
+  .\import-chapter.ps1 -NovelId abc-123 -InputDir .\export\abc-123 -WhatIf
 .EXAMPLE
-  .\import-chapters.ps1 -NovelId abc-123 -InputDir .\export\abc-123 -Chapters 100-115
+  .\import-chapter.ps1 -NovelId abc-123 -InputDir .\export\abc-123 -Chapters 100-115
 .EXAMPLE
-  .\import-chapters.ps1 -NovelId abc-123 -InputDir .\export\abc-123 -Chapters 11,13 -Update
+  .\import-chapter.ps1 -NovelId abc-123 -InputDir .\export\abc-123 -Chapters 11,13 -Update
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -119,7 +125,7 @@ function Read-ChapterFile([string]$Path) {
     $raw = [IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8)
     $raw = $raw.TrimStart([char]0xFEFF) -replace "`r`n", "`n"   # ตัด BOM และแปลง CRLF → LF
 
-    # ส่วนหัวคือ --- แรก ถึง --- ที่สอง ที่เหลือทั้งหมดคือเนื้อหา (เนื้อหามี --- ได้ ไม่กระทบ)
+    # ส่วนหัวคือ ### แรก ถึง ### ที่สอง ที่เหลือทั้งหมดคือเนื้อหา (เนื้อหามี ### ได้ ไม่กระทบ)
     $m = [regex]::Match($raw, '^###\n(.*?)\n###\n(.*)$', 'Singleline')
     if (-not $m.Success) { throw 'ไม่พบส่วนหัว ### ... ### ที่ต้นไฟล์' }
 
@@ -143,11 +149,27 @@ function Read-ChapterFile([string]$Path) {
     }
     if (-not $content.Trim())    { throw 'เนื้อหาว่าง' }
 
+    # บท: แยก "ไม่มีบรรทัดนี้" (ไม่แตะ) ออกจาก "มีแต่เว้นว่าง" (เอาออกจากบท)
+    $hasVolume   = $meta.ContainsKey('volume_number')
+    $volumeNum   = $null
+    $volumeTitle = $meta['volume_title']
+    if ($hasVolume -and $meta['volume_number']) {
+        $volRaw = $meta['volume_number']
+        if ($volRaw -notmatch '^\d+(\.\d{1,2})?$') {
+            throw "volume_number '$volRaw' ไม่ถูกต้อง (0 ขึ้นไป ทศนิยมไม่เกิน 2 ตำแหน่ง)"
+        }
+        $volumeNum = [decimal]::Parse($volRaw, $inv)
+        if ($volumeTitle -and $volumeTitle.Length -gt 200) { throw 'volume_title ยาวเกิน 200 ตัวอักษร' }
+    }
+
     [pscustomobject]@{
         chapter_number     = [decimal]::Parse($numRaw, $inv)
         title              = $title
         content            = $content
         publication_status = $status
+        HasVolume          = $hasVolume
+        VolumeNumber       = $volumeNum     # $null = ไม่มีบท
+        VolumeTitle        = $volumeTitle
     }
 }
 
@@ -168,6 +190,54 @@ $novelRes = Invoke-RestMethod -Uri "$rest/novels?id=eq.$NovelId&select=id,title"
 $novel = @($novelRes)
 if ($novel.Count -eq 0) { throw "ไม่พบนิยาย id $NovelId" }
 Write-Host "นิยาย: $($novel[0].title)" -ForegroundColor Cyan
+
+# ---------- 3.5) โหลดบท (volumes) ของนิยายนี้ไว้ครั้งเดียว: key = เลขบท ----------
+$volumesRes = Invoke-RestMethod -Headers $headers `
+    -Uri "$rest/volumes?novel_id=eq.$NovelId&select=id,volume_number,title"
+$volumes = @{}
+foreach ($v in @($volumesRes)) { $volumes[([decimal]$v.volume_number).ToString($inv)] = $v }
+$volumesCreated = 0
+$volumeWarned   = @{}   # เตือนชื่อบทไม่ตรงครั้งเดียวต่อบท
+
+# เลขบท → volume id (สร้างบทใหม่ถ้ายังไม่มีและรู้ชื่อบท)
+# คืน $null ได้เฉพาะตอน -WhatIf ที่บทยังไม่ถูกสร้างจริง
+function Resolve-VolumeId([decimal]$Number, [string]$Title) {
+    $k = $Number.ToString($inv)
+
+    if ($volumes.ContainsKey($k)) {
+        $v = $volumes[$k]
+        if ($Title -and $v.title -and $Title -ne $v.title -and -not $volumeWarned[$k]) {
+            Write-Warning "บท $k ใน DB ชื่อ '$($v.title)' แต่ไฟล์เขียน '$Title' — ใช้ชื่อใน DB (แก้ชื่อที่หน้า author)"
+            $volumeWarned[$k] = $true
+        }
+        return $v.id
+    }
+
+    if (-not $Title) {
+        throw "ไม่มีบทเลข $k ในนิยายนี้ — ใส่ volume_title ในไฟล์เพื่อให้สร้างบทใหม่ หรือสร้างบทที่หน้า author ก่อน"
+    }
+
+    if ($PSCmdlet.ShouldProcess("บท ${k}: $Title", 'สร้างบทใหม่')) {
+        $row = Send-Json 'Post' "$rest/volumes" @{ novel_id = $NovelId; volume_number = $Number; title = $Title }
+        $volumes[$k] = $row[0]
+        $script:volumesCreated++
+        Write-Host "✓ สร้างบท ${k}: $Title" -ForegroundColor Green
+        return $row[0].id
+    }
+
+    # -WhatIf: จำไว้ว่า "จะสร้าง" จะได้ไม่ถามซ้ำทุกตอน
+    $volumes[$k] = [pscustomobject]@{ id = $null; volume_number = $Number; title = $Title }
+    return $null
+}
+
+# ใส่ volume_id ลง $Fields เฉพาะเมื่อไฟล์มีบรรทัด volume_number — ไฟล์รุ่นเก่าจะไม่ไปล้างบทเดิมใน DB
+# (เรียกเฉพาะตอนที่จะเขียนจริง — ตอนที่ถูกข้ามจะได้ไม่สร้างบทค้างไว้)
+function Add-VolumeField($Chapter, [hashtable]$Fields) {
+    if (-not $Chapter.HasVolume) { return }
+    $Fields['volume_id'] = if ($null -ne $Chapter.VolumeNumber) {
+        Resolve-VolumeId $Chapter.VolumeNumber $Chapter.VolumeTitle
+    } else { $null }
+}
 
 # ---------- 4) อ่านไฟล์ทีละไฟล์ แล้วสร้าง/แก้/ข้าม ----------
 $files = @(Get-ChildItem -LiteralPath $InputDir -Filter '*.md' | Sort-Object Name)
@@ -196,6 +266,11 @@ foreach ($f in $files) {
             publication_status = $ch.publication_status
         }
 
+        # ใส่ volume_id เฉพาะเมื่อไฟล์มีบรรทัด volume_number — ไฟล์รุ่นเก่าจะไม่ไปล้างบทเดิมใน DB
+        if ($ch.HasVolume -and $null -ne $ch.VolumeNumber) {
+            $label += " [บท $($ch.VolumeNumber.ToString($inv))]"
+        }
+
         # หาตอนเดิมที่เลขตอนเดียวกัน
         $existRes = Invoke-RestMethod -Headers $headers `
             -Uri "$rest/chapters?novel_id=eq.$NovelId&chapter_number=eq.$numStr&select=id"
@@ -210,15 +285,19 @@ foreach ($f in $files) {
                 Write-Host "· ข้าม $label (มีอยู่แล้ว — ใส่ -Update ถ้าต้องการแก้ทับ)" -ForegroundColor DarkGray
                 $skipped++
             }
-            elseif ($PSCmdlet.ShouldProcess($label, 'แก้ทับตอนเดิม')) {
-                $id = $existing[0].id
-                Send-Json 'Patch' "$rest/chapters?id=eq.$id" $fields | Out-Null
-                Invoke-Revalidate $id
-                Write-Host "✎ แก้ $label" -ForegroundColor Yellow
-                $updated++
+            else {
+                Add-VolumeField $ch $fields   # หา/สร้างบทก่อน (ตอน -WhatIf จะแสดงว่าจะสร้างบทไหน)
+                if ($PSCmdlet.ShouldProcess($label, 'แก้ทับตอนเดิม')) {
+                    $id = $existing[0].id
+                    Send-Json 'Patch' "$rest/chapters?id=eq.$id" $fields | Out-Null
+                    Invoke-Revalidate $id
+                    Write-Host "✎ แก้ $label" -ForegroundColor Yellow
+                    $updated++
+                }
             }
         }
         else {
+            Add-VolumeField $ch $fields
             if ($PSCmdlet.ShouldProcess($label, 'สร้างตอนใหม่')) {
                 $fields['novel_id'] = $NovelId
                 $row = Send-Json 'Post' "$rest/chapters" $fields
@@ -250,3 +329,4 @@ if ($ranges) {
 Write-Host ''
 $scope = if ($ranges) { "เลือก $selected จาก $($files.Count) ไฟล์" } else { "จาก $($files.Count) ไฟล์" }
 Write-Host "สรุป: สร้าง $created / แก้ $updated / ข้าม $skipped / ผิดพลาด $failed ($scope)"
+if ($volumesCreated) { Write-Host "สร้างบทใหม่ $volumesCreated บท" }

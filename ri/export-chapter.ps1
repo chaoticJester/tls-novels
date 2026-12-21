@@ -108,7 +108,8 @@ if ($Chapters) {
     Write-Host "เลือกตอน: $($Chapters -join ',')" -ForegroundColor Cyan
 }
 
-$params += 'select=chapter_number,title,content,publication_status'
+# volume:volumes(...) = join ตาราง volumes (บท) ผ่าน chapters.volume_id → ได้เลขบท + ชื่อบท (null = ไม่มีบท)
+$params += 'select=chapter_number,title,content,publication_status,volume:volumes(volume_number,title)'
 $params += 'order=chapter_number.asc'
 $query = $params -join '&'
 
@@ -148,17 +149,27 @@ foreach ($ch in $rows) {
     $num  = [decimal]$ch.chapter_number
     $file = Join-Path $OutDir ($num.ToString('000.##', $inv) + '.md')
 
+    # บท (volume): อ้างด้วยเลขบท ไม่ใช้ id เพราะ id ย้ายข้ามฐานข้อมูลไม่ได้ — ไม่มีบท = เว้นว่าง
+    $volNum = ''; $volTitle = ''
+    if ($ch.volume) {
+        $volNum   = ([decimal]$ch.volume.volume_number).ToString($inv)
+        $volTitle = $ch.volume.title
+    }
+
     $text = @(
         '###'
         "chapter_number: $($num.ToString($inv))"
         "title: $($ch.title)"
         "status: $($ch.publication_status)"
+        "volume_number: $volNum"
+        "volume_title: $volTitle"
         '###'
         $ch.content
     ) -join "`n"
 
     [System.IO.File]::WriteAllText($file, $text + "`n", $utf8NoBom)
-    Write-Host "✓ ตอนที่ $($num.ToString($inv)): $($ch.title) → $file"
+    $volLabel = if ($volNum) { " [บท $volNum]" } else { '' }
+    Write-Host "✓ ตอนที่ $($num.ToString($inv)): $($ch.title)$volLabel → $file"
 }
 
 Write-Host "เสร็จ: $($rows.Count) ตอน → $OutDir"
