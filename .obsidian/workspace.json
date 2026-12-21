@@ -6,16 +6,45 @@
       {
         "id": "b60edf155b4b779c",
         "type": "tabs",
+        "dimension": 73.33333333333333,
         "children": [
           {
             "id": "30890bba2c83d3bb",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/208.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
-            }
+              "title": "208"
+            },
+            "group": "eaf67241afb38b96"
+          }
+        ]
+      },
+      {
+        "id": "bccdae97969e024f",
+        "type": "tabs",
+        "dimension": 26.66666666666667,
+        "children": [
+          {
+            "id": "1f72e22c7175a8b8",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/208.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of 208"
+            },
+            "group": "eaf67241afb38b96"
           }
         ]
       }
@@ -79,7 +108,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 299.5
   },
   "right": {
     "id": "1eec16de5b59b9fc",
@@ -183,17 +212,32 @@
   },
   "active": "30890bba2c83d3bb",
   "lastOpenFiles": [
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/131.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/163.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/135.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/133.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/134.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/153.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/011.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/007.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/004.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/002.md",
-    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/001.md",
-    "ri/เซียนแห่งกู่.md"
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/206.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/203.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/204.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/205.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/202.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/201.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/218.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/220.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/147.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/145.md",
+    "ri/เซียนแห่งกู่.md",
+    "ri/pdf/เซียนแห่งกู่ บทที่ 1.pdf",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/405.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/199.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/355.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/404.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/403.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/402.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/401.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/400.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/399.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/398.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/397.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/396.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/395.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/394.md",
+    "ri/export/44b75d9a-3ba9-46be-b156-a788eebd6314/393.md"
   ]
 }
